@@ -1,0 +1,459 @@
+{
+  "version": 1,
+  "notes": "Source of truth for discovery paths. Compiled from vendor docs, gh skill --agent destinations, and vercel-labs/skills install maps. Paths use ~ and {APPDATA}/{LOCALAPPDATA}/{USERPROFILE}/{HOME}/{XDG_CONFIG_HOME}.",
+  "never_delete_globs": [
+    "~/.grok/bundled/**",
+    "{HOME}/.grok/bundled/**",
+    "**/node_modules/**",
+    "**/.git/**",
+    "**/mcp_credentials.json",
+    "**/auth.json",
+    "**/.credentials.json"
+  ],
+  "bundled_skill_names": {
+    "cursor": ["shell", "canvas", "statusline"]
+  },
+  "protected_skill_names": ["agent-cleanup"],
+  "lockfiles": [
+    { "path": "skills-lock.json", "scope": "project", "installer": "npx-skills" },
+    { "path": ".skills.json", "scope": "project", "installer": "npx-skills" },
+    { "path": "~/.agents/skills-lock.json", "scope": "user", "installer": "npx-skills" },
+    { "path": "~/.agents/.skill-lock.json", "scope": "user", "installer": "skills-cli" }
+  ],
+  "installers": [
+    {
+      "id": "gh-skill",
+      "preferred": true,
+      "list": "gh skill list --scope user --json skillName,sourceURL,scope,version,pinned,path,agentHosts",
+      "install": "gh skill install OWNER/REPO SKILL --agent AGENT --scope user",
+      "update": "gh skill update --all",
+      "remove": null
+    },
+    {
+      "id": "npx-skills",
+      "preferred": false,
+      "list": "npx skills list -g",
+      "remove": "npx skills remove --global SKILL"
+    },
+    {
+      "id": "claude-plugin",
+      "list": "claude plugin list",
+      "remove": "claude plugin uninstall NAME"
+    },
+    {
+      "id": "grok-plugin",
+      "list": "grok plugin list --json",
+      "remove": "grok plugin uninstall NAME --confirm"
+    }
+  ],
+  "shared": {
+    "skills_user": ["~/.agents/skills", "~/.config/agents/skills"],
+    "skills_project": [".agents/skills", ".github/skills"],
+    "mcp_user": ["~/.mcp.json"],
+    "mcp_project": [".mcp.json"]
+  },
+  "catch_all": {
+    "skill_globs": [
+      "~/.*/skills/*/SKILL.md",
+      "~/.config/*/skills/*/SKILL.md",
+      "{APPDATA}/*/skills/*/SKILL.md"
+    ],
+    "skip_dir_names": [
+      "bundled",
+      "node_modules",
+      ".git",
+      "Cache",
+      "Code Cache",
+      "GPUCache",
+      "logs",
+      "sessions",
+      "file-history"
+    ]
+  },
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "gh_agent": "claude-code",
+      "skills_user": ["~/.claude/skills", "~/.claude/commands"],
+      "skills_project": [".claude/skills", ".claude/commands"],
+      "skills_synced": ["~/.claude/skills/synced"],
+      "plugins_user": ["~/.claude/plugins"],
+      "plugins_project": [".claude/plugins"],
+      "plugin_manifests": [
+        "~/.claude/plugins/installed_plugins.json",
+        "~/.claude/plugins/known_marketplaces.json",
+        "~/.claude/settings.json"
+      ],
+      "plugin_cache": ["~/.claude/plugins/cache"],
+      "mcp_user": ["~/.claude.json", "~/.claude/settings.json"],
+      "mcp_project": [".mcp.json", ".claude/settings.json", ".claude/settings.local.json"],
+      "mcp_auth_hints": ["~/.claude/mcp-needs-auth-cache.json"],
+      "doctor": ["claude mcp list"],
+      "plugin_cli": ["claude plugin list"]
+    },
+    {
+      "id": "claude-desktop",
+      "name": "Claude Desktop",
+      "vendor": "Anthropic",
+      "skills_user": [],
+      "plugins_user": [
+        "{APPDATA}/Claude/Claude Extensions",
+        "{HOME}/Library/Application Support/Claude/Claude Extensions"
+      ],
+      "mcp_user": [
+        "{APPDATA}/Claude/claude_desktop_config.json",
+        "{HOME}/Library/Application Support/Claude/claude_desktop_config.json"
+      ]
+    },
+    {
+      "id": "grok",
+      "name": "Grok Build",
+      "vendor": "xAI",
+      "gh_agent": "grok",
+      "skills_user": ["~/.grok/skills", "~/.grok/commands"],
+      "skills_project": [".grok/skills", ".grok/commands", ".agents/skills"],
+      "skills_compat": ["~/.claude/skills", "~/.cursor/skills"],
+      "skills_bundled": ["~/.grok/bundled/skills"],
+      "plugins_user": ["~/.grok/plugins"],
+      "plugins_project": [".grok/plugins"],
+      "plugin_cache": ["~/.grok/marketplace-cache"],
+      "mcp_user": ["~/.grok/config.toml"],
+      "mcp_project": [".grok/config.toml", ".mcp.json"],
+      "mcp_auth_hints": ["~/.grok/mcp_credentials.json"],
+      "mcp_logs": ["~/.grok/logs/mcp"],
+      "doctor": ["grok mcp list --json", "grok mcp doctor --json", "grok inspect --json"],
+      "plugin_cli": ["grok plugin list --json"]
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "vendor": "GitHub",
+      "gh_agent": "github-copilot",
+      "skills_user": ["~/.copilot/skills", "~/.agents/skills", "~/.claude/skills"],
+      "skills_project": [".github/skills", ".agents/skills", ".claude/skills"],
+      "plugins_user": ["~/.copilot/installed-plugins"],
+      "mcp_user": [
+        "~/.copilot/mcp-config.json",
+        "{APPDATA}/Code/User/mcp.json",
+        "{APPDATA}/Code - Insiders/User/mcp.json"
+      ],
+      "mcp_project": [".mcp.json", ".vscode/mcp.json"]
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Anysphere",
+      "gh_agent": "cursor",
+      "skills_user": ["~/.cursor/skills"],
+      "skills_project": [".agents/skills", ".cursor/skills"],
+      "mcp_user": ["~/.cursor/mcp.json", "{APPDATA}/Cursor/User/mcp.json"],
+      "mcp_project": [".cursor/mcp.json", ".mcp.json"]
+    },
+    {
+      "id": "codex",
+      "name": "OpenAI Codex",
+      "vendor": "OpenAI",
+      "gh_agent": "codex",
+      "skills_user": ["~/.codex/skills"],
+      "skills_project": [".agents/skills", ".codex/skills"],
+      "mcp_user": ["~/.codex/config.toml"],
+      "mcp_project": [".codex/config.toml"]
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "Google",
+      "gh_agent": "gemini-cli",
+      "skills_user": ["~/.gemini/skills"],
+      "skills_project": [".agents/skills", ".gemini/skills"],
+      "mcp_user": ["~/.gemini/settings.json"],
+      "mcp_project": [".gemini/settings.json"]
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "vendor": "Google",
+      "gh_agent": "antigravity",
+      "skills_user": ["~/.gemini/antigravity/skills"],
+      "skills_project": [".agents/skills"]
+    },
+    {
+      "id": "antigravity-cli",
+      "name": "Antigravity CLI",
+      "vendor": "Google",
+      "gh_agent": "antigravity-cli",
+      "skills_user": ["~/.gemini/antigravity-cli/skills"],
+      "skills_project": [".agents/skills"]
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "vendor": "anomalyco",
+      "gh_agent": "opencode",
+      "skills_user": ["~/.config/opencode/skills", "~/.opencode/skills"],
+      "skills_project": [".agents/skills", ".opencode/skills", ".claude/skills"],
+      "mcp_user": ["~/.config/opencode/opencode.json", "~/.opencode/opencode.json"],
+      "mcp_project": ["opencode.json", ".opencode/opencode.json"]
+    },
+    {
+      "id": "amp",
+      "name": "Amp",
+      "vendor": "Sourcegraph",
+      "gh_agent": "amp",
+      "skills_user": ["~/.config/agents/skills"],
+      "skills_project": [".agents/skills"]
+    },
+    {
+      "id": "cline",
+      "name": "Cline",
+      "vendor": "Cline",
+      "gh_agent": "cline",
+      "skills_user": ["~/.agents/skills"],
+      "skills_project": [".agents/skills"],
+      "mcp_user": [
+        "{APPDATA}/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json"
+      ]
+    },
+    {
+      "id": "continue",
+      "name": "Continue",
+      "vendor": "Continue.dev",
+      "gh_agent": "continue",
+      "skills_user": ["~/.continue/skills"],
+      "skills_project": [".continue/skills"],
+      "mcp_user": ["~/.continue/config.yaml", "~/.continue/config.json"]
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf",
+      "vendor": "Codeium",
+      "skills_user": ["~/.codeium/windsurf/skills"],
+      "skills_project": [".windsurf/skills"],
+      "mcp_user": ["~/.codeium/windsurf/mcp_config.json"]
+    },
+    {
+      "id": "goose",
+      "name": "Goose",
+      "vendor": "Linux Foundation / Block",
+      "gh_agent": "goose",
+      "skills_user": ["~/.config/goose/skills"],
+      "skills_project": [".goose/skills"],
+      "mcp_user": ["~/.config/goose/config.yaml"]
+    },
+    {
+      "id": "droid",
+      "name": "Droid / Factory",
+      "vendor": "Factory",
+      "gh_agent": "droid",
+      "skills_user": ["~/.factory/skills"],
+      "skills_project": [".factory/skills"]
+    },
+    {
+      "id": "kiro-cli",
+      "name": "Kiro CLI",
+      "vendor": "AWS",
+      "gh_agent": "kiro-cli",
+      "skills_user": ["~/.kiro/skills"],
+      "skills_project": [".kiro/skills"]
+    },
+    {
+      "id": "openclaw",
+      "name": "OpenClaw",
+      "vendor": "OpenClaw",
+      "gh_agent": "openclaw",
+      "skills_user": ["~/.openclaw/skills"],
+      "skills_project": ["skills/"],
+      "plugins_user": ["~/.openclaw/plugins"],
+      "mcp_user": ["~/.openclaw/openclaw.json"]
+    },
+    {
+      "id": "warp",
+      "name": "Warp",
+      "vendor": "Warp",
+      "gh_agent": "warp",
+      "skills_user": ["~/.agents/skills"],
+      "skills_project": [".agents/skills"]
+    },
+    {
+      "id": "crush",
+      "name": "Crush",
+      "vendor": "Charmbracelet",
+      "gh_agent": "crush",
+      "skills_user": ["~/.config/crush/skills"],
+      "skills_project": [".crush/skills"]
+    },
+    {
+      "id": "qwen-code",
+      "name": "Qwen Code",
+      "vendor": "Alibaba",
+      "gh_agent": "qwen-code",
+      "skills_user": ["~/.qwen/skills"],
+      "skills_project": [".qwen/skills"]
+    },
+    {
+      "id": "roo",
+      "name": "Roo Code",
+      "vendor": "Roo",
+      "gh_agent": "roo",
+      "skills_user": ["~/.roo/skills"],
+      "skills_project": [".roo/skills"]
+    },
+    {
+      "id": "kilo",
+      "name": "Kilo Code",
+      "vendor": "Kilo",
+      "gh_agent": "kilo",
+      "skills_user": ["~/.kilocode/skills"],
+      "skills_project": [".kilocode/skills"]
+    },
+    {
+      "id": "junie",
+      "name": "Junie",
+      "vendor": "JetBrains",
+      "gh_agent": "junie",
+      "skills_user": ["~/.junie/skills"],
+      "skills_project": [".junie/skills"]
+    },
+    {
+      "id": "augment",
+      "name": "Augment",
+      "vendor": "Augment",
+      "gh_agent": "augment",
+      "skills_user": ["~/.augment/skills"],
+      "skills_project": [".augment/skills"]
+    },
+    {
+      "id": "trae",
+      "name": "Trae",
+      "vendor": "ByteDance",
+      "gh_agent": "trae",
+      "skills_user": ["~/.trae/skills"],
+      "skills_project": [".trae/skills"]
+    },
+    {
+      "id": "trae-cn",
+      "name": "Trae CN",
+      "vendor": "ByteDance",
+      "gh_agent": "trae-cn",
+      "skills_user": ["~/.trae-cn/skills"],
+      "skills_project": [".trae/skills"]
+    },
+    {
+      "id": "openhands",
+      "name": "OpenHands",
+      "vendor": "OpenHands",
+      "gh_agent": "openhands",
+      "skills_user": ["~/.openhands/skills"],
+      "skills_project": [".openhands/skills"]
+    },
+    {
+      "id": "pi",
+      "name": "Pi",
+      "vendor": "earendil-works",
+      "gh_agent": "pi",
+      "skills_user": ["~/.pi/agent/skills"],
+      "skills_project": [".pi/skills"]
+    },
+    {
+      "id": "devin",
+      "name": "Devin",
+      "vendor": "Cognition",
+      "gh_agent": "devin",
+      "skills_user": ["~/.config/devin/skills"],
+      "skills_project": [".devin/skills"]
+    },
+    {
+      "id": "aider-desk",
+      "name": "AiderDesk",
+      "gh_agent": "aider-desk",
+      "skills_user": ["~/.aider-desk/skills"],
+      "skills_project": [".aider-desk/skills"]
+    },
+    {
+      "id": "bob",
+      "name": "IBM Bob",
+      "gh_agent": "bob",
+      "skills_user": ["~/.bob/skills"],
+      "skills_project": [".bob/skills"]
+    },
+    {
+      "id": "iflow-cli",
+      "name": "iFlow CLI",
+      "gh_agent": "iflow-cli",
+      "skills_user": ["~/.iflow/skills"],
+      "skills_project": [".iflow/skills"]
+    },
+    {
+      "id": "kode",
+      "name": "Kode",
+      "gh_agent": "kode",
+      "skills_user": ["~/.kode/skills"],
+      "skills_project": [".kode/skills"]
+    },
+    {
+      "id": "qoder",
+      "name": "Qoder",
+      "gh_agent": "qoder",
+      "skills_user": ["~/.qoder/skills"],
+      "skills_project": [".qoder/skills"]
+    },
+    {
+      "id": "neovate",
+      "name": "Neovate",
+      "gh_agent": "neovate",
+      "skills_user": ["~/.neovate/skills"],
+      "skills_project": [".neovate/skills"]
+    },
+    {
+      "id": "pochi",
+      "name": "Pochi",
+      "gh_agent": "pochi",
+      "skills_user": ["~/.pochi/skills"],
+      "skills_project": [".pochi/skills"]
+    },
+    {
+      "id": "mistral-vibe",
+      "name": "Mistral Vibe",
+      "gh_agent": "mistral-vibe",
+      "skills_user": ["~/.vibe/skills"],
+      "skills_project": [".vibe/skills"]
+    },
+    {
+      "id": "mux",
+      "name": "Mux",
+      "gh_agent": "mux",
+      "skills_user": ["~/.mux/skills"],
+      "skills_project": [".mux/skills"]
+    },
+    {
+      "id": "firebender",
+      "name": "Firebender",
+      "gh_agent": "firebender",
+      "skills_user": ["~/.firebender/skills"],
+      "skills_project": [".agents/skills"]
+    },
+    {
+      "id": "zencoder",
+      "name": "Zencoder",
+      "gh_agent": "zencoder",
+      "skills_user": ["~/.zencoder/skills"],
+      "skills_project": [".zencoder/skills"]
+    },
+    {
+      "id": "deepagents",
+      "name": "Deep Agents",
+      "gh_agent": "deepagents",
+      "skills_user": ["~/.deepagents/agent/skills"],
+      "skills_project": [".agents/skills"]
+    },
+    {
+      "id": "universal",
+      "name": "Universal / Replit / Amp shared",
+      "gh_agent": "universal",
+      "skills_user": ["~/.config/agents/skills", "~/.agents/skills"],
+      "skills_project": [".agents/skills"]
+    }
+  ]
+}
